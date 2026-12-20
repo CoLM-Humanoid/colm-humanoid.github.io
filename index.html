@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controllable Generation for Text-Driven Humanoid Loco-Manipulation</title>
+<meta name="description" content="CoLM generates and executes humanoid loco-manipulation from language and explicit object-level spatial constraints.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://colm-humanoid.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://colm-humanoid.github.io/">
+<meta property="og:title" content="Controllable Generation for Text-Driven Humanoid Loco-Manipulation">
+<meta property="og:description" content="Language + object-level spatial control → humanoid-object motion → real Unitree G1 execution.">
+<meta property="og:image" content="https://colm-humanoid.github.io/assets/img/hero_poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">  <!-- no favicon on purpose; stops the browser requesting /favicon.ico -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="css/style.css?v=4797704192">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- ============================== NAV -->
+<a class="skip-link" href="#overview">Skip to content</a>
+<nav id="nav" aria-label="Main navigation">
+  <a class="brand" href="#top">CoLM</a>
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#method">Method</a>
+    <a href="#generation">Generation</a>
+    <a href="#control">Spatial Control</a>
+    <a href="#tracking">Tracking</a>
+    <a href="#realworld">Real World</a>
+    <a href="#results">More Results</a>
+  </div>
+  <div class="nav-progress"><span id="progress"></span></div>
+</nav>
+
+<!-- ============================== HERO -->
+<header id="top" class="hero">
+  <div class="hero-view" id="hero-view" aria-hidden="true"></div>
+  <div class="hero-cover" id="hero-cover" aria-hidden="true"></div>
+  <div class="hero-fade" aria-hidden="true"></div>
+  <div class="hero-cap" id="hero-cap">Live replay of generated motions · drag to look around</div>
+  <div class="hero-inner">
+    <div class="hero-text">
+    <h1 class="hero-title reveal">
+      <span class="t-colm">CoLM</span>
+    </h1>
+    <p class="hero-sub reveal">
+      Controllable Generation for Text-Driven Humanoid Loco-Manipulation
+    </p>
+    <p class="hero-authors reveal"><span><a href="https://hanjiang.site/" target="_blank" rel="noopener">Han Jiang</a><sup>*</sup></span><span><a href="https://sihengz02.github.io/" target="_blank" rel="noopener">Siheng Zhao</a><sup>*‡</sup></span><span><a href="https://koi953215.github.io/" target="_blank" rel="noopener">Ting-Hsuan Chen</a></span><span><a href="https://yuewang.xyz/" target="_blank" rel="noopener">Yue Wang</a><sup>†</sup></span></p>
+    <p class="hero-affiliation reveal"><a href="https://psi-lab.ai/" target="_blank" rel="noopener"><img src="assets/img/psi-lab.svg" width="18" height="18" alt="PSI Lab logo"><span>USC Physical Superintelligence Lab</span></a></p>
+    <p class="hero-author-notes reveal"><span><sup>*</sup> Equal contribution</span><span><sup>†</sup> Corresponding author</span><span><sup>‡</sup> Project lead</span></p>
+    <div class="hero-btns reveal">
+      <a class="btn btn-solid is-disabled" role="link" aria-disabled="true" title="Paper link forthcoming"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Paper<span class="soon">soon</span></a>
+      <a class="btn btn-solid is-disabled" role="link" aria-disabled="true" title="Public code release forthcoming"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Code<span class="soon">soon</span></a>
+    </div>
+    <div class="hero-stats reveal">
+      <div><b data-count="10412">10,412</b><span>Sequences</span></div>
+      <div><b data-count="21.8" data-dec="1" data-suffix=" h">21.8 h</b><span>Motion</span></div>
+      <div><b data-count="98">98</b><span>objects</span></div>
+      <div><b data-count="89.9" data-dec="1" data-suffix="%">89.9%</b><span>tracking success</span></div>
+    </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#overview" aria-label="Scroll"><span></span></a>
+</header>
+
+<main>
+<!-- ============================== OVERVIEW -->
+<section id="overview" class="section">
+  <div class="wrap">
+    <div class="section-heading">
+      <div class="kicker reveal">01</div>
+      <h2 class="h2 reveal">Overview</h2>
+    </div>
+    <div class="overview-grid">
+      <div class="abstract reveal">
+        <p><b>CoLM jointly generates humanoid and object motion</b> from language and object-level spatial constraints. Specify what the robot should do and where the object should go; CoLM coordinates whole-body movement while preserving body–object contact.</p>
+        <p>CoLM learns from human–object interactions retargeted to humanoids with contact-guided refinement. A shared <b>interaction field</b> connects motion generation with physics-based tracking, carrying the intended body–object relationships into execution. We demonstrate the resulting motions on a real Unitree G1 across diverse loco-manipulation tasks.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar reveal">
+          <h3>Text + hard spatial constraints</h3>
+          <p>Target pose, waypoints, or a full object trajectory — enforced <b>exactly</b> through masked conditioning while the body adapts to keep contact.</p>
+        </div>
+        <div class="pillar reveal">
+          <h3>Interaction field for generation and tracking</h3>
+          <p>A dense body–object geometry graph that is <b>generated</b> by the diffusion model and <b>rewarded</b> by the tracker.</p>
+        </div>
+        <div class="pillar reveal">
+          <h3>Real-world execution on Unitree G1</h3>
+          <p>Generated references are tracked in physics and deployed on a Unitree G1 with <b>unseen</b> real objects.</p>
+        </div>
+      </div>
+    </div>
+    <figure class="figure reveal wide zoomable">
+      <img width="2400" height="1724" src="assets/img/teaser.webp?v=4797704192" alt="CoLM: diverse generation, precise spatial control and real-world execution" loading="lazy">
+    </figure>
+  </div>
+</section>
+
+<!-- ============================== METHOD -->
+<section id="method" class="section section-dark">
+  <div class="wrap">
+    <div class="section-heading">
+      <div class="kicker reveal">02</div>
+      <h2 class="h2 reveal">Method</h2>
+    </div>
+
+    <div class="stages">
+      <div class="stage reveal">
+        <h3><span class="stage-n">A</span>Dataset curation</h3>
+        <p>Six public HOI datasets unified through InterAct are retargeted to the G1 with GMR, then <b>contact-guided refinement</b> recovers the contacts that body-only retargeting loses.</p>
+      </div>
+      <div class="stage reveal">
+        <h3><span class="stage-n">B</span>CoLM-Generator</h3>
+        <p>A multi-stream diffusion transformer jointly denoises <b>robot</b>, <b>object</b> and <b>interaction-field</b> streams, conditioned on text (CLIP) and object geometry (BPS). Spatial control is masked imputation.</p>
+      </div>
+      <div class="stage reveal">
+        <h3><span class="stage-n">C</span>CoLM-Tracker</h3>
+        <p>A PPO whole-body tracker with asymmetric actor-critic. Beyond body and object tracking, the <b>interaction reward</b> preserves the reference humanoid-object geometry.</p>
+      </div>
+    </div>
+
+    <figure class="figure reveal wide light zoomable">
+      <img width="2400" height="1450" src="assets/img/main_pipeline.webp?v=4797704192" alt="CoLM pipeline" loading="lazy">
+      <figcaption>Overview of CoLM, including humanoid loco-manipulation dataset curation, interaction-aware controllable motion generation, and whole-body tracking.</figcaption>
+    </figure>
+
+    <figure class="figure reveal wide light zoomable">
+      <img width="2400" height="825" src="assets/img/dataset_distribution.webp?v=4797704192" alt="Dataset distribution" loading="lazy">
+      <figcaption>Distribution of our curated dataset.</figcaption>
+    </figure>
+
+    <!-- Interaction field explainer -->
+    <div class="field-block">
+      <div class="field-text reveal">
+        <h3 class="h3">The Interaction Field</h3>
+        <p>We stack <b>K = 15</b> body keypoints (in the object frame) and <b>M = 24</b> farthest-point samples of the object surface into <span class="math">\mathbf{V}_t\in\mathbb{R}^{39\times 3}</span>, and describe every point relative to the inverse-distance-weighted mean of all others:</p>
+        <div class="eq" data-tex="\mathbf{L}_t=\mathbf{V}_t-\mathbf{W}_t\mathbf{V}_t,\qquad W_{t,ij}=\frac{d_{t,ij}^{-1}}{\sum_{k\neq i} d_{t,ik}^{-1}},\quad W_{t,ii}=0"></div>
+        <p>Nearby geometry dominates the weights, so the field gives a <b>dense</b> signal as a hand approaches a surface — not just a binary contact bit. The same <span class="math">\mathbf{L}_t</span> is:</p>
+        <ul class="uses">
+          <li><span class="chip c-cyan">generated</span> as a third diffusion stream,</li>
+          <li><span class="chip c-amber">enforced</span> by a geometric-consistency loss recomputed through FK,</li>
+          <li><span class="chip c-violet">rewarded</span> during tracking: <span class="math">r^{\mathrm{IF}}_t=\exp\!\big(-\tfrac{1}{\sigma}\sum_i\alpha_i\lVert\mathbf{L}^{\mathrm{cur}}_{t,i}-\mathbf{L}^{\mathrm{ref}}_{t,i}\rVert_2\big)</span></li>
+        </ul>
+      </div>
+      <div class="field-viz reveal">
+        <canvas id="field-canvas"></canvas>
+        <div class="field-legend"><span><i class="lg-body"></i>body keypoints</span><span><i class="lg-obj"></i>object surface samples</span><span><i class="lg-edge"></i>weight ∝ 1/d</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== GENERATION (3D) -->
+<section id="generation" class="section">
+  <div class="wrap">
+    <div class="section-heading">
+      <div class="kicker reveal">03</div>
+      <h2 class="h2 reveal">Text-Conditioned Generation</h2>
+    </div>
+
+    <div class="gal reveal" id="gal">
+      <div class="gal-prompt">
+        <div class="gal-prompt-text" id="gal-text">…</div>
+      </div>
+      <div class="gal-chips" id="gal-chips"></div>
+      <div class="gal-grid" id="gal-grid"></div>
+      <div class="player" id="gal-player"></div>
+    </div>
+
+    <div class="table-card reveal">
+      <div class="table-head">
+        <label class="toggle"><input type="checkbox" id="show-abl" checked><span></span>show ablations</label>
+      </div>
+      <div class="table-scroll"><table class="tbl" id="tbl-main"></table></div>
+      <div class="table-foot">FID ×100 · Foot skate in cm/s · Jitter in 10² m/s³ · Contact F1, joint-limit violation and tracking SR in %. <span class="bestc">best</span> <span class="secondc">second</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CONTROL -->
+<section id="control" class="section section-dark">
+  <div class="wrap">
+    <div class="section-heading">
+      <div class="kicker reveal">04</div>
+      <h2 class="h2 reveal">Spatial Control</h2>
+    </div>
+    <p class="lead reveal">Constrained object poses are overwritten with their clean values before and after every denoising step, so they hold <b>exactly</b> in the generated reference; the humanoid motion adapts around them.</p>
+
+    <div class="modes reveal" id="modes">
+      <div class="modes-grid" id="modes-grid"></div>
+      <div class="player" id="modes-player"></div>
+    </div>
+
+    <div class="letters-head reveal">
+      <div>
+        <h3 class="h3">Object placement with target-pose control</h3>
+        <p>Four humanoids arrange tables, suitcases, boxes and plastic crates to spell “CoLM”. Each of the 43 placements is generated separately from a target object pose, shown in cyan. The generated motions have a mean final placement error of <b>0.08 cm</b>.</p>
+      </div>
+      <div class="seg" id="letters-cam">
+        <button data-cam="persp" class="on">Perspective</button><button data-cam="top">Top</button><button data-cam="low">Low</button>
+      </div>
+    </div>
+    <div class="letters reveal" id="letters">
+      <div class="letters-view" id="letters-view"><div class="loading">Loading 43 carries…</div></div>
+      <div class="player" id="letters-player"></div>
+    </div>
+
+    <div class="table-card reveal">
+      <div class="table-title">Control accuracy and kinematic quality <span class="muted">(T in cm, O in degrees)</span></div>
+      <div class="table-scroll"><table class="tbl" id="tbl-control"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TRACKING -->
+<section id="tracking" class="section">
+  <div class="wrap">
+    <div class="section-heading">
+      <div class="kicker reveal">05</div>
+      <h2 class="h2 reveal">Interaction-Aware Tracking</h2>
+    </div>
+    <p class="lead reveal">100 CoLM-Generator references from the test set, 20 each for carry, push, pull, kick and sit, covering 48 objects from all six datasets and two-hand, one-hand, foot and pelvis contact. One policy per clip, 1024 evaluation environments in MuJoCo. A rollout succeeds if it finishes without termination with mean object position error of at most 20 cm.</p>
+    <div class="chart-card reveal">
+      <div class="chart-top">
+        <div class="seg" id="chart-metric">
+          <button data-m="sr" class="on">Success rate ↑</button><button data-m="t">Translation error ↓</button><button data-m="o">Orientation error ↓</button>
+        </div>
+        <div class="legend" id="chart-legend"></div>
+      </div>
+      <div id="chart"></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi reveal"><b>+7.2</b><span>SR points over HDMI</span></div>
+      <div class="kpi reveal"><b>+6.7</b><span>SR points from the interaction reward</span></div>
+      <div class="kpi reveal"><b>−37%</b><span>final object translation error vs. HDMI</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== REAL WORLD -->
+<section id="realworld" class="section section-dark">
+  <div class="wrap">
+    <div class="section-heading">
+      <div class="kicker reveal">06</div>
+      <h2 class="h2 reveal">Real-World Deployment</h2>
+    </div>
+    <p class="lead reveal">For each task we estimate the initial object pose, generate the humanoid-object motion with CoLM-Generator, train CoLM-Tracker on it, and deploy on a Unitree G1. <b>None of the physical objects appear in the training data.</b> Across four tasks and six settings, <b>111 of 120 trials succeed (92.5%)</b>, with 20 trials per setting and at least 85% in each. All videos play at real-time speed.</p>
+
+    <div class="rw reveal">
+      <div class="rw-player">
+        <video id="rw-video" aria-label="Real-world robot execution" muted loop playsinline controls preload="none" poster="assets/img/poster_carry_box_desk.jpg?v=4797704192"></video>
+        <div class="rw-hud">
+          <div class="rw-title" id="rw-title"></div>
+          <div class="rw-views" id="rw-views"></div>
+        </div>
+        <div class="rw-bar"><span id="rw-bar"></span></div>
+      </div>
+      <div class="rw-list" id="rw-list"></div>
+    </div>
+
+    <div class="rw-note reveal">
+      <div class="note-ico">⌖</div>
+      <p><b>Spatial control in the real room.</b> The three <i>Carry Box</i> tasks start from the same box pose; only the commanded target pose differs — on the desk, on the cabinet, or on the bed.</p>
+    </div>
+
+    <div class="ar reveal">
+      <div class="ar-head">
+        <div>
+          <h3 class="h3">Reference ↔ Reality</h3>
+          <p class="muted">Left: CoLM's kinematic reference rendered through the calibrated camera into the real room. Right: the matching real-robot frames, cut out from the video. Numbers mark the same instants.</p>
+        </div>
+        <div class="seg" id="ar-tabs">
+          <button data-k="desk" class="on">Desk</button><button data-k="cab">Cabinet</button><button data-k="bed">Bed</button><button data-k="tripod">Tripod</button><button data-k="kick">Kick</button><button data-k="sit">Sit</button>
+        </div>
+      </div>
+      <div class="ar-cmp" id="ar-cmp" role="slider" tabindex="0" aria-label="Reference and real robot comparison" aria-describedby="ar-help" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% generated reference" aria-orientation="horizontal">
+        <img class="ar-a" width="1600" height="900" alt="generated reference" src="assets/img/ar/desk_ref.webp?v=4797704192">
+        <img class="ar-b" width="1600" height="900" alt="real robot" src="assets/img/ar/desk_real.webp?v=4797704192">
+        <div class="ar-line"><span></span></div>
+        <span class="ar-tag l">Generated reference</span><span class="ar-tag r">Real Unitree G1</span>
+      </div>
+      <p class="viewer-help" id="ar-help">Drag the divider to compare. Keyboard: Left / Right to move the divider; Home / End to show either image.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESULTS -->
+<section id="results" class="section">
+  <div class="wrap">
+    <div class="section-heading">
+      <div class="kicker reveal">07</div>
+      <h2 class="h2 reveal">More Results</h2>
+    </div>
+
+    <div class="two-col">
+      <div class="table-card reveal">
+        <div class="table-title">Retargeting quality <span class="muted">(9,130 clips where OmniRetarget is feasible)</span></div>
+        <div class="table-scroll"><table class="tbl" id="tbl-retarget"></table></div>
+        <img width="2400" height="941" class="inline-fig" src="assets/img/retarget_qualitative.webp?v=4797704192" alt="Retargeting qualitative" loading="lazy">
+      </div>
+      <div class="table-card reveal">
+        <div class="table-title">Capability comparison</div>
+        <div class="table-scroll"><table class="tbl" id="tbl-cap"></table></div>
+      </div>
+    </div>
+
+    <figure class="figure reveal wide light zoomable">
+      <img width="2400" height="1420" src="assets/img/generator_qualitative.webp?v=4797704192" alt="Qualitative comparison" loading="lazy">
+      <figcaption>Qualitative comparison of text-conditioned generation. CoLM follows the instruction while preserving accurate contact.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================== BIBTEX -->
+<section id="bibtex" class="section section-dark">
+  <div class="wrap narrow">
+    <div class="kicker reveal">Citation</div>
+    <div class="bib reveal">
+      <button class="copy" id="copy-bib">Copy</button>
+<pre id="bib-text">@misc{jiang2026colm,
+  title     = {Controllable Generation for Text-Driven
+               Humanoid Loco-Manipulation},
+  author    = {Jiang, Han and Zhao, Siheng and Chen, Ting-Hsuan and Wang, Yue},
+  year      = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>CoLM · USC Physical Superintelligence Lab</span>
+    <span class="muted">No tracking, no analytics. 3D replays rendered live in your browser with three.js.</span>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure" tabindex="-1"><button class="lightbox-close" aria-label="Close enlarged figure">Close</button><img alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<!-- classic scripts on purpose: module scripts are CORS-fetched and fail under the Anonymous GitHub sandbox -->
+<script>window.COLM_V = '4797704192';</script>
+<script defer src="js/viewer.js?v=4797704192"></script>
+<script defer src="js/field.js?v=4797704192"></script>
+<script defer src="js/data.js?v=4797704192"></script>
+<script defer src="js/main.js?v=4797704192"></script>
+</body>
+</html>
