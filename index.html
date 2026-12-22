@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="css/style.css?v=7994095477">
+<link rel="stylesheet" href="css/style.css?v=2057148835">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -34,6 +34,7 @@
 <nav id="nav" aria-label="Main navigation">
   <a class="brand" href="#top">CoLM</a>
   <div class="nav-links">
+    <a href="#demo">Demo</a>
     <a href="#overview">Overview</a>
     <a href="#method">Method</a>
     <a href="#generation">Generation</a>
@@ -79,6 +80,18 @@
 </header>
 
 <main>
+<!-- ============================== DEMO VIDEO -->
+<section id="demo" class="project-demo" aria-labelledby="demo-title">
+  <div class="wrap">
+    <div class="section-heading"><h2 class="h2" id="demo-title">Demo</h2></div>
+    <video id="project-demo-video" controls playsinline preload="none" width="1920" height="1080" poster="assets/img/colm-demo-poster.jpg" aria-label="CoLM project demo">
+      <source src="assets/video/colm-demo.mp4" type="video/mp4">
+      Your browser does not support embedded video. <a href="assets/video/colm-demo.mp4">Download the demo.</a>
+    </video>
+    <p class="demo-credit">Music: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200076&amp;Search=Search">“Easy Lemon”</a> by Kevin MacLeod (incompetech.com), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Volume adjusted; fades added.</p>
+  </div>
+</section>
+
 <!-- ============================== OVERVIEW -->
 <section id="overview" class="section">
   <div class="wrap">
@@ -107,7 +120,7 @@
       </div>
     </div>
     <figure class="figure reveal wide zoomable">
-      <img width="2400" height="1724" src="assets/img/teaser.webp?v=7994095477" alt="CoLM: diverse generation, precise spatial control and real-world execution" loading="lazy">
+      <img width="2400" height="1724" src="assets/img/teaser.webp?v=2057148835" alt="CoLM: diverse generation, precise spatial control and real-world execution" loading="lazy">
     </figure>
   </div>
 </section>
@@ -136,12 +149,12 @@
     </div>
 
     <figure class="figure reveal wide light zoomable">
-      <img width="2400" height="1450" src="assets/img/main_pipeline.webp?v=7994095477" alt="CoLM pipeline" loading="lazy">
+      <img width="2400" height="1450" src="assets/img/main_pipeline.webp?v=2057148835" alt="CoLM pipeline" loading="lazy">
       <figcaption>Overview of CoLM, including humanoid loco-manipulation dataset curation, interaction-aware controllable motion generation, and whole-body tracking.</figcaption>
     </figure>
 
     <figure class="figure reveal wide light zoomable">
-      <img width="2400" height="825" src="assets/img/dataset_distribution.webp?v=7994095477" alt="Dataset distribution" loading="lazy">
+      <img width="2400" height="825" src="assets/img/dataset_distribution.webp?v=2057148835" alt="Dataset distribution" loading="lazy">
       <figcaption>Distribution of our curated dataset.</figcaption>
     </figure>
 
@@ -264,7 +277,7 @@
 
     <div class="rw reveal">
       <div class="rw-player">
-        <video id="rw-video" aria-label="Real-world robot execution" muted loop playsinline controls preload="none" poster="assets/img/poster_carry_box_desk.jpg?v=7994095477"></video>
+        <video id="rw-video" aria-label="Real-world robot execution" muted loop playsinline controls preload="none" poster="assets/img/poster_carry_box_desk.jpg?v=2057148835"></video>
         <div class="rw-hud">
           <div class="rw-title" id="rw-title"></div>
           <div class="rw-views" id="rw-views"></div>
@@ -290,8 +303,8 @@
         </div>
       </div>
       <div class="ar-cmp" id="ar-cmp" role="slider" tabindex="0" aria-label="Reference and real robot comparison" aria-describedby="ar-help" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% generated reference" aria-orientation="horizontal">
-        <img class="ar-a" width="1600" height="900" alt="generated reference" src="assets/img/ar/desk_ref.webp?v=7994095477">
-        <img class="ar-b" width="1600" height="900" alt="real robot" src="assets/img/ar/desk_real.webp?v=7994095477">
+        <img class="ar-a" width="1600" height="900" alt="generated reference" src="assets/img/ar/desk_ref.webp?v=2057148835">
+        <img class="ar-b" width="1600" height="900" alt="real robot" src="assets/img/ar/desk_real.webp?v=2057148835">
         <div class="ar-line"><span></span></div>
         <span class="ar-tag l">Generated reference</span><span class="ar-tag r">Real Unitree G1</span>
       </div>
@@ -312,7 +325,7 @@
       <div class="table-card reveal">
         <div class="table-title">Retargeting quality <span class="muted">(9,130 clips where OmniRetarget is feasible)</span></div>
         <div class="table-scroll"><table class="tbl" id="tbl-retarget"></table></div>
-        <img width="2400" height="941" class="inline-fig" src="assets/img/retarget_qualitative.webp?v=7994095477" alt="Retargeting qualitative" loading="lazy">
+        <img width="2400" height="941" class="inline-fig" src="assets/img/retarget_qualitative.webp?v=2057148835" alt="Retargeting qualitative" loading="lazy">
       </div>
       <div class="table-card reveal">
         <div class="table-title">Capability comparison</div>
@@ -321,7 +334,7 @@
     </div>
 
     <figure class="figure reveal wide light zoomable">
-      <img width="2400" height="1420" src="assets/img/generator_qualitative.webp?v=7994095477" alt="Qualitative comparison" loading="lazy">
+      <img width="2400" height="1420" src="assets/img/generator_qualitative.webp?v=2057148835" alt="Qualitative comparison" loading="lazy">
       <figcaption>Qualitative comparison of text-conditioned generation. CoLM follows the instruction while preserving accurate contact.</figcaption>
     </figure>
   </div>
@@ -359,10 +372,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <!-- classic scripts on purpose: module scripts are CORS-fetched and fail under the Anonymous GitHub sandbox -->
-<script>window.COLM_V = '7994095477';</script>
-<script defer src="js/viewer.js?v=7994095477"></script>
-<script defer src="js/field.js?v=7994095477"></script>
-<script defer src="js/data.js?v=7994095477"></script>
-<script defer src="js/main.js?v=7994095477"></script>
+<script>window.COLM_V = '2057148835';</script>
+<script defer src="js/viewer.js?v=2057148835"></script>
+<script defer src="js/field.js?v=2057148835"></script>
+<script defer src="js/data.js?v=2057148835"></script>
+<script defer src="js/main.js?v=2057148835"></script>
 </body>
 </html>

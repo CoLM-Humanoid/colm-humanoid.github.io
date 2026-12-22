@@ -126,6 +126,11 @@ b { font-weight: 600; color: var(--text); }
 .scroll-cue span { position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--text); animation: cue 1.8s infinite; }
 @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
 
+.project-demo { padding: 64px 0 0; }
+.project-demo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #0f172a; }
+.demo-credit { margin: 14px 0 0; font-size: 16px; line-height: 1.6; color: var(--text2); }
+.demo-credit a { text-underline-offset: 3px; }
+
 /* ---------------------------------------------------------- sections */
 .section { position: relative; padding: 120px 0; }
 .section-dark { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
