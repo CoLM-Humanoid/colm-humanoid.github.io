@@ -128,8 +128,6 @@ b { font-weight: 600; color: var(--text); }
 
 .project-demo { padding: 64px 0 0; }
 .project-demo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #0f172a; }
-.demo-credit { margin: 14px 0 0; font-size: 16px; line-height: 1.6; color: var(--text2); }
-.demo-credit a { text-underline-offset: 3px; }
 
 /* ---------------------------------------------------------- sections */
 .section { position: relative; padding: 120px 0; }
